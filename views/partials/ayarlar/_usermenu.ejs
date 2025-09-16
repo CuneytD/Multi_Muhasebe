@@ -1,0 +1,41 @@
+<li class="nav-item dropdown user-menu">
+  <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+    <img src="<%= user.imageurl %>" class="user-image rounded-circle shadow" />
+    <span class="d-none d-md-inline">
+      <%= user.name %>
+    </span>
+  </a>
+  <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+    <!--begin::User Image-->
+    <li class="user-header text-bg-primary">
+      <img src="<%= user.imageurl %>" class="rounded-circle shadow" alt="User Image" />
+      <p>
+        <%= user.name %> - <%= user.role %>
+            <small>
+              <%= user.mail %>
+            </small>
+      </p>
+    </li>
+    <!--end::User Image-->
+
+    <!--begin::Menu Body-->
+    <li class="user-body">
+      <div class="row">
+        <div class="col-4 text-center"><a href="gelir">Gelir </a></div>
+        <div class="col-4 text-center"><a href="gider">Gider</a></div>
+        <div class="col-4 text-center"><a href="raporlar">Raporlar</a></div>
+
+      </div>
+    </li>
+
+    <!--begin::Menu Footer-->
+    <li class="user-footer">
+      <% if (user && user.role==="superadmin" ) { %>
+        <a href="/userinfo" class="btn btn-primary btn-flat">Profile</a>
+        <% } else { %>
+          <a href="/createusers" class="btn btn-primary btn-flat">Profile</a>
+          <% } %>
+            <a href="/logout" class="btn btn-danger btn-danger float-end">Sign out</a>
+    </li>
+  </ul>
+</li>

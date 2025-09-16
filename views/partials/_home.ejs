@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>AnaSayfa</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    h1 {
+      text-align: start; /* baştan hizalı */
+      margin-bottom: 20px; /* altına boşluk bırak */
+    }
+
+    .chart-container {
+      display: flex;
+      justify-content: center; /* grafikleri ortala */
+      gap: 20px; /* grafikler arası boşluk */
+      flex-wrap: wrap; /* küçük ekranlarda alt alta gelsin */
+    }
+
+    .chart-box {
+      width: 450px;  
+      height: 450px;  
+      border: 5px solid #CFAB8D; /* çerçeve rengi */
+      border-radius: 20px; /* yuvarlak köşe */
+      overflow: hidden; /* köşelerden taşan grafikleri gizle */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px; 
+    }
+
+    .weekly-box {
+      background-color: #BBDCE5; 
+    }
+
+    .monthly-box {
+      background-color: #ECEEDF; 
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+  </style>
+</head>
+<body> 
+
+  <div class="chart-container">
+    <div class="chart-box weekly-box">
+      <canvas id="weeklyChart"></canvas>
+    </div>
+    <div class="chart-box monthly-box">
+      <canvas id="monthlyChart"></canvas>
+    </div>
+  </div>
+
+  <script id="chart-data" type="application/json">
+    <%- JSON.stringify({
+      weeklyLabels: weeklyLabels || [],
+      weeklyData: weeklyData || [],
+      monthlyLabels: monthlyLabels || [],
+      monthlyIncome: monthlyIncome || [],
+      monthlyExpense: monthlyExpense || [],
+      weeklyLabelText: weeklyLabelText || ""
+    }) %>
+  </script>
+
+  <script>
+    const chartData = JSON.parse(document.getElementById("chart-data").textContent);
+
+    // Haftalık Grafik
+    new Chart(document.getElementById("weeklyChart"), {
+      type: "bar",
+      data: {
+        labels: chartData.weeklyLabels,
+        datasets: [{
+          label: chartData.weeklyLabelText,
+          data: chartData.weeklyData,
+          backgroundColor: "rgba(54, 162, 235, 0.6)" // Mavi
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: "top" }
+        },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+
+    // Aylık Grafik
+    new Chart(document.getElementById("monthlyChart"), {
+      type: "bar",
+      data: {
+        labels: chartData.monthlyLabels,
+        datasets: [
+          {
+            label: "Gelir",
+            data: chartData.monthlyIncome,
+            backgroundColor: "rgba(54, 162, 235, 0.7)" // Mavi
+          },
+          {
+            label: "Gider",
+            data: chartData.monthlyExpense,
+            backgroundColor: "rgba(255, 99, 132, 0.7)" // Kırmızı
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: "top" }
+        },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  </script>
+</body>
+</html>

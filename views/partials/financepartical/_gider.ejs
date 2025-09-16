@@ -1,0 +1,547 @@
+<style>
+    .info-box-number {
+        min-width: 120px;
+        text-align: right;
+        /* sağa hizala */
+    }
+
+    th {
+        position: relative;
+        /* ok için gerekli */
+        text-align: left;
+        /* başlık metni sola yaslı */
+        vertical-align: middle;
+        /* dikey ortala */
+        padding: 8px 30px 8px 10px;
+        /* sağda ok için boşluk, solda başlık için */
+        cursor: pointer;
+    }
+
+    /* Oklar */
+
+    .sort-arrow {
+        min-width: 20px;
+        /* Oklar hizalı dursun */
+        text-align: right;
+    }
+
+    /* Hover efekti */
+    th:hover .sort-arrow {
+        color: #ccc;
+    }
+</style>
+
+
+
+<div class="container mt-4">
+    <form method="GET" action="/gider" class="row g-3 align-items-end">
+        <!-- Yıl Listesi  -->
+        <div class="col-md-2 col-sm-4 col-6">
+            <label for="y" class="form-label">Yıl</label>
+            <select name="y" id="y" class="form-select" onchange="this.form.submit()">
+                <% for (let y=2022; y <=new Date().getFullYear()+1; y++) { %>
+                    <option value="<%= y %>" <%=(y==selectedYear) ? 'selected' : '' %>><%= y %>
+                    </option>
+                    <% } %>
+            </select>
+        </div>
+        <!-- Ay Listesi  -->
+        <div class="col-md-2 col-sm-4 col-6">
+            <label for="m" class="form-label">Ay</label>
+            <select name="m" id="m" class="form-select" onchange="this.form.submit()">
+                <% const
+                    aylar=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+                    %>
+                    <% aylar.forEach((ay, i)=> {
+                        const ayValue = String(i+1).padStart(2,'0'); // 01, 02, ... 12
+                        %>
+                        <option value="<%= ayValue %>" <%=(ayValue==String(selectedMonth).padStart(2,'0')) ? 'selected'
+                            : '' %>>
+                            <%= ay %>
+                        </option>
+                        <% }) %>
+            </select>
+        </div>
+
+        <!-- Gün Listesi  -->
+        <div class="col-md-2 col-sm-4 col-6">
+            <label for="d" class="form-label">Gün</label>
+            <select name="d" id="d" class="form-select" onchange="this.form.submit()">
+                <% const daysInMonth = new Date(selectedYear, selectedMonth, 0).getDate(); 
+                const gunler = Array.from({length: daysInMonth}, (_, i)=> i + 1);
+                    gunler.forEach(gun => {
+                    const gunValue = String(gun).padStart(2,'0');
+                    %>
+                    <option value="<%= gunValue %>" <%=(gunValue==selectDate ? 'selected' : '' ) %>>
+                        <%= gun %>
+                    </option>
+                    <% }) %>
+            </select>
+        </div>
+    </form>
+
+    <!-- Gider Kartı ve Yeni Ekle Butonu -->
+    <div class="container mt-4">
+        <div class="card">
+            <div class="card-body">
+
+                <div class="d-flex flex-wrap justify-content-start align-items-start mb-3 gap-3 position-relative">
+
+                    <!-- Toplam Gider -->
+                    <div class="col-md-3 col-sm-3 col-6">
+                        <div class="info-box text-bg-danger">
+                            <span class="info-box-icon"> <i class="bi bi-calendar3"></i> </span>
+                            <div class="info-box-content">
+                                <span class="info-box-text">Toplam Gider</span>
+                                <span class="info-box-number">
+                                    <%= toplamGider.toLocaleString('tr-TR', { style: 'currency' , currency: 'TRY' }) %>
+                                </span>
+                                <div class="progress">
+                                    <div class="progress-bar" style="width: 70%"></div>
+                                </div>
+                                <span class="progress-description"> </span>
+                            </div>
+                            <!-- /.info-box-content -->
+                        </div>
+                        <!-- /.info-box -->
+                    </div>
+                    <!-- KDV Toplam Tutar -->
+                    <div class="col-md-3 col-sm-3 col-6">
+                        <div class="info-box text-bg-warning">
+                            <span class="info-box-icon"> <i class="bi bi-calendar3"></i> </span>
+                            <div class="info-box-content">
+                                <span class="info-box-text">Toplam KDV Gider</span>
+                                <span class="info-box-number">
+                                    <%= toplamkdvGider.toLocaleString('tr-TR', { style: 'currency' , currency: 'TRY' })
+                                        %>
+                                </span>
+                                <div class="progress">
+                                    <div class="progress-bar" style="width: 70%"></div>
+                                </div>
+                                <span class="progress-description"> </span>
+                            </div>
+                            <!-- /.info-box-content -->
+                        </div>
+                        <!-- /.info-box -->
+                    </div>
+                    <!-- net toplam tutar -->
+                    <div class="col-md-3 col-sm-3 col-6">
+                        <div class="info-box text-bg-success">
+                            <span class="info-box-icon"> <i class="bi bi-calendar3"></i> </span>
+                            <div class="info-box-content">
+                                <span class="info-box-text">Toplam Net Gider</span>
+                                <span class="info-box-number">
+                                    <%= nettoplamGider.toLocaleString('tr-TR', { style: 'currency' , currency: 'TRY' })
+                                        %>
+                                </span>
+                                <div class="progress">
+                                    <div class="progress-bar" style="width: 70%"></div>
+                                </div>
+                                <span class="progress-description"> </span>
+                            </div>
+                            <!-- /.info-box-content -->
+                        </div>
+                        <!-- /.info-box -->
+                    </div>
+                    <!-- Sağ kısım: Buton -->
+                    <div class="d-flex flex-wrap ">
+                        <button class="btn btn-primary position-absolute" style="right: 0; bottom: 0;" type="button"
+                            data-bs-toggle="modal" data-bs-target="#alisModal">
+                            + Yeni Ekle
+                        </button>
+                    </div>
+                </div>
+
+
+
+                <!-- Yeni Ekle Modal -->
+                <div class="modal fade" id="alisModal" tabindex="-1" aria-labelledby="alisModalLabel"
+                    aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <form action="/gider/gider-ekle" method="POST">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="giderModalLabel">Harcamalarınızı Ekleyiniz.</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Kapat"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <input type="text" name="gider_name" class="form-control"
+                                                placeholder="Gider Adı" required />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input class="form-control" type="number" name="gider_price" id="giderPrice"
+                                                placeholder="Gider Toplam Fiyatı" step="0.01" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input class="form-control" type="number" name="gider_kdv" id="giderKdv"
+                                                placeholder="KDV Tutarı" step="0.01" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input class="form-control" type="number" name="gider_net_price"
+                                                id="giderNet" placeholder="Net Tutar" step="0.01" readonly />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input type="text" name="description" class="form-control"
+                                                placeholder="Açıklama" />
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <input type="text" name="gider_faturano" class="form-control"
+                                                placeholder="Alış Fatura No" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input type="date" name="odeme_tarihi" class="form-control" required />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <select name="gider_tip" class="form-select" required>
+                                                <option selected>Ödeme Tipi</option>
+                                                <option>Nakit</option>
+                                                <option>Kredi Kartı</option>
+                                                <option>Kredi Kartı Taksit</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="form-check">
+                                                <input type="checkbox" name="isActive" id="isActive"
+                                                    class="form-check-input" />
+                                                <label class="form-check-label" for="isActive">Aktif /
+                                                    Pasif</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="submit" class="btn btn-success">Kaydet</button>
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Kapat</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- Yeni Ekle Modal bitiş -->
+
+                <!-- Listeleme kısmı -->
+                <div class="table-responsive mt-3">
+                    <table class="table table-bordered table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th onclick="sortTableToggle(0, true)">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>#</span>
+                                        <span class="sort-arrow text-white small" id="arrow-0">▲</span>
+                                    </div>
+                                </th>
+
+                                <th onclick="sortTableToggle(1)">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>Gider Adı</span>
+                                        <span class="sort-arrow text-white small" id="arrow-1">▲</span>
+                                    </div>
+                                </th>
+
+                                <th onclick="sortTableToggle(2, true)">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>Gider Tutarı</span>
+                                        <span class="sort-arrow text-white small" id="arrow-2">▲</span>
+                                    </div>
+                                </th>
+
+                                <th onclick="sortTableToggle(3, true)">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>KDV Tutarı</span>
+                                        <span class="sort-arrow text-white small" id="arrow-3">▲</span>
+                                    </div>
+                                </th>
+
+                                <th onclick="sortTableToggle(4, true)">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>Net Tutar</span>
+                                        <span class="sort-arrow text-white small" id="arrow-4">▲</span>
+                                    </div>
+                                </th>
+
+                                <th onclick="sortTableToggle(5)">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>Ödeme Tipi</span>
+                                        <span class="sort-arrow text-white small" id="arrow-5">▲</span>
+                                    </div>
+                                </th>
+
+                                <th onclick="sortTableToggle(6)">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>Ödeme Fatura No</span>
+                                        <span class="sort-arrow text-white small" id="arrow-6">▲</span>
+                                    </div>
+                                </th>
+
+                                <th onclick="sortTableToggle(7, false, true)">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>Ödeme Tarihi</span>
+                                        <span class="sort-arrow text-white small" id="arrow-7">▲</span>
+                                    </div>
+                                </th>
+
+                                <th onclick="sortTableToggle(8)">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>Açıklama</span>
+                                        <span class="sort-arrow text-white small" id="arrow-8">▲</span>
+                                    </div>
+                                </th>
+
+                                <th>
+                                    <span>İşlemler</span>
+                                </th>
+                            </tr>
+                        </thead>
+
+
+                        <tbody>
+                            <% let counter=1; let currentMonth=null; if (giderlist && giderlist.length> 0) {
+                                giderlist.forEach(item => {
+                                const itemMonth = item.odeme_tarihi.substring(0,7); // YYYY-MM formatında ay kontrolü
+                                if(currentMonth !== itemMonth){
+                                currentMonth = itemMonth;
+                                counter = 1; // ay değişince counter sıfırlanır
+                                }
+                                %>
+                                <tr>
+                                    <td>
+                                        <%= counter %>
+                                    </td>
+                                    <td>
+                                        <%= item.gider_name %>
+                                    </td>
+
+                                    <td>
+                                        <%= Number(item.gider_price).toLocaleString('tr-TR', { style: 'currency' ,
+                                            currency: 'TRY' }) %>
+                                    </td>
+
+                                    <td>
+                                        <%= Number(item.gider_kdv).toLocaleString('tr-TR', { style: 'currency' ,
+                                            currency: 'TRY' }) %>
+                                    </td>
+                                    <td>
+                                        <%= Number(item.gider_net_price).toLocaleString('tr-TR', { style: 'currency' ,
+                                            currency: 'TRY' }) %>
+                                    </td>
+                                    <td>
+                                        <%= item.gider_tip %>
+                                    </td>
+                                    <td>
+                                        <%= item.gider_faturano %>
+                                    </td>
+                                    <td>
+                                        <%= item.odeme_tarihi %>
+                                    </td>
+                                    <td>
+                                        <%= item.description %>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <button class="btn btn-warning btn-sm" data-bs-toggle="modal"
+                                                data-bs-target="#guncelModal" data-id="<%= item.id %>"
+                                                data-name="<%= item.gider_name %>" data-tutar="<%= item.gider_price %>"
+                                                data-Kdv="<%= item.gider_kdv %>" data-Net="<%= item.gider_net_price %>"
+                                                data-tip="<%= item.gider_tip %>"
+                                                data-fatura="<%= item.gider_faturano %>"
+                                                data-odeme="<%= item.odeme_tarihi %>"
+                                                data-desc="<%= item.description %>" data-active="<%= item.isActive %>">
+                                                Güncelle
+                                            </button>
+
+                                            <form action="/gider/<%= item.id %>/sil" method="POST"
+                                                onsubmit="return confirm('Bu ürünü silmek istediğinize emin misiniz?');">
+                                                <button type="submit" class="btn btn-danger btn-sm">Sil</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <% counter++; }) %>
+                                    <% } else { %>
+                                        <tr>
+                                            <td colspan="10" class="text-center">Kayıt bulunamadı</td>
+                                        </tr>
+                                        <% } %>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- listeleme bitiyor -->
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Güncelle Modal -->
+    <div class="modal fade" id="guncelModal" tabindex="-1" aria-labelledby="guncelModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form id="guncelForm" method="POST">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="guncelModalLabel">Gider Güncelle</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <input type="text" name="gider_name" id="editName" class="form-control"
+                                    placeholder="Gider Adı" required />
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <input type="number" name="gider_price" id="editTutar" class="form-control"
+                                        placeholder="Gider Toplam Fiyatı" step="0.01" min="1" />
+                                    <span class="input-group-text">₺</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <input type="number" name="gider_kdv" id="editKdv" class="form-control"
+                                    placeholder="Toplam KDV Tutarını Giriniz" step="0.01" min="0.01" />
+                            </div>
+                            <div class="col-md-6">
+                                <input type="number" name="gider_net_price" id="editNet" class="form-control"
+                                    placeholder="Net Fiyatı Giriniz" step="0.01" min="0.01" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-control btn btn-success">Ödeme Şekli</label>
+                                <select name="gider_tip" class="form-select" id="editTip">
+                                    <option selected>Ödeme Tipini Giriniz</option>
+                                    <option>Nakit</option>
+                                    <option>Kredi Kartı</option>
+                                    <option>Kredi Kartı Taksit</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <input type="text" name="gider_faturano" id="editfatura" class="form-control"
+                                    placeholder="Fatura No Giriniz" />
+                            </div>
+                            <div class="col-md-6">
+                                <input type="date" name="odeme_tarihi" id="editOdeme" class="form-control" required />
+                            </div>
+                            <div class="col-12">
+                                <input type="text" name="description" id="editDesc" class="form-control"
+                                    placeholder="Açıklama" />
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input type="checkbox" name="isActive" id="editActive" class="form-check-input" />
+                                    <label class="form-check-label" for="editActive">Aktif / Pasif</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success">Kaydet</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    <!-- Güncelle Modal JS -->
+    <script>
+
+        const guncelModal = document.getElementById('guncelModal');
+        guncelModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+
+            const id = button.getAttribute('data-id');
+            const name = button.getAttribute('data-name');
+            const tutar = button.getAttribute('data-tutar');
+            const Kdv = button.getAttribute('data-Kdv');
+            const Net = button.getAttribute('data-Net');
+            const tip = button.getAttribute('data-tip');
+            const fatura = button.getAttribute('data-fatura');
+            const odeme = button.getAttribute('data-odeme');
+            const desc = button.getAttribute('data-desc');
+            const active = button.getAttribute('data-active') === "true";
+
+            // Form action güncelle
+            const form = document.getElementById('guncelForm');
+            form.action = `/gider/${id}/guncelle`;
+
+            // Inputları doldur
+            document.getElementById('editName').value = name;
+            document.getElementById('editTutar').value = tutar;
+            document.getElementById('editKdv').value = Kdv;
+            document.getElementById('editNet').value = Net;
+            document.getElementById('editTip').value = tip;
+            document.getElementById('editfatura').value = fatura;
+            document.getElementById('editOdeme').value = odeme;
+            document.getElementById('editDesc').value = desc;
+            document.getElementById('editActive').checked = active;
+        });
+
+
+        // Net tutarı otomatik hesaplama
+
+        const giderPriceInput = document.getElementById('giderPrice');
+        const giderKdvInput = document.getElementById('giderKdv');
+        const giderNetInput = document.getElementById('giderNet');
+
+        function hesaplaNetTutar() {
+            const fiyat = parseFloat(giderPriceInput.value) || 0;
+            const kdv = parseFloat(giderKdvInput.value) || 0;
+
+            // Net tutar = Fiyat + KDV
+            const netTutar = fiyat - kdv;
+
+            giderNetInput.value = netTutar.toFixed(3); // 3 ondalık
+        }
+
+        // Her değişiklikte net tutarı hesapla
+
+        giderPriceInput.addEventListener('input', hesaplaNetTutar);
+        giderKdvInput.addEventListener('input', hesaplaNetTutar);
+
+
+
+
+
+
+        // ok yönlerinin js kodu
+
+        const sortState = {};
+
+        function sortTableToggle(colIndex, isNumber = false, isDate = false) {
+            const table = document.querySelector("table tbody");
+            const rows = Array.from(table.querySelectorAll("tr"));
+
+            const asc = !sortState[colIndex];
+            sortState[colIndex] = asc;
+
+            rows.sort((a, b) => {
+                let aText = a.cells[colIndex].innerText.replace(/[₺,]/g, '').trim();
+                let bText = b.cells[colIndex].innerText.replace(/[₺,]/g, '').trim();
+
+                if (isNumber) return asc ? parseFloat(aText) - parseFloat(bText) : parseFloat(bText) - parseFloat(aText);
+                if (isDate) return asc ? new Date(aText) - new Date(bText) : new Date(bText) - new Date(aText);
+                return asc ? aText.localeCompare(bText, 'tr', { sensitivity: 'base' })
+                    : bText.localeCompare(aText, 'tr', { sensitivity: 'base' });
+            });
+
+            table.innerHTML = "";
+            rows.forEach(row => table.appendChild(row));
+
+            // Ok yönlerini güncelle
+            document.querySelectorAll(".sort-arrow").forEach(el => el.textContent = "▲"); // diğerlerini düz
+            const arrow = document.getElementById(`arrow-${colIndex}`);
+            arrow.textContent = asc ? "▲" : "▼";
+        }
+
+
+
+
+
+
+
+
+    </script>

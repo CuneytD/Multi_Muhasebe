@@ -1,0 +1,251 @@
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-body">
+
+            <!-- Yeni Ekle Butonu -->
+            <div class="d-flex justify-content-end mb-3">
+                <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#createusersModal">
+                    Yeni Kullanıcı Ekle
+                </button>
+            </div>
+
+            <!-- Yeni Ekle Modal -->
+            <div class="modal fade" id="createusersModal" tabindex="-1" aria-labelledby="userModalLabel"
+                aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <form action="/createusers/ekle" method="POST" enctype="multipart/form-data">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="createusersModalLabel">Yeni Kullanıcı Ekle</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Kapat"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <input type="text" name="name" class="form-control" placeholder="Kullanıcı Adı"
+                                            required />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="email" name="mail" class="form-control"
+                                            placeholder="Mail Adresini Giriniz" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="password" name="password" class="form-control"
+                                            placeholder="Şifrenii Giriniz" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="file" name="profilePic" accept="image/*" class="form-control">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="tel" name="telephone" class="form-control"
+                                            placeholder="+905xx xxx xx xx" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <textarea name="address" class="form-control" rows="2"
+                                            placeholder="Adresinizi giriniz"></textarea>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <textarea name="description" rows="2" class="form-control"
+                                            placeholder="Açıklama"></textarea>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="role" class="form-label">Rol Seçiniz</label>
+                                        <select name="role" class="form-select" required>
+                                            <option value="user" selected>Okur Düzeltir Siler</option>
+                                            <option value="editor">Okur Düzeltir</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="submit" class="btn btn-success">Kaydet</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <!-- Yeni Ekle Modal bitiş -->
+
+            <!-- Listeleme kısmı -->
+            <div class="table-responsive mt-3">
+                <table class="table table-bordered table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Resim</th>
+                            <th>Kullanıcı Adı</th>
+                            <th>Kullanıcı Mail Adresi</th>
+                            <th>Kullanıcı Telefon Numarası</th>
+                            <th>Kaullanıcı Adresi</th>
+                            <th>Açıklama</th>
+                            <th>Rol Seçimi</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (userB && userB.length> 0) { %>
+                            <% userB.forEach(item=> { %>
+                                <% if (item.parent_id !==null) { %> <!-- parent_id null değilse göster -->
+                                    <tr>
+                                        <td>
+                                            <%= item.id %>
+                                        </td>
+                                        <td>
+                                            <% if(item.imageurl) { %>
+                                                <img src="<%= item.imageurl %>" alt="Profil Resmi" class="img-thumbnail"
+                                                    style="width:50px;height:50px;">
+                                                <% } %>
+                                        </td>
+                                        <td>
+                                            <%= item.name %>
+                                        </td>
+                                        <td>
+                                            <%= item.mail %>
+                                        </td>
+                                        <td>
+                                            <%= item.telephone %>
+                                        </td>
+                                        <td>
+                                            <%= item.address %>
+                                        </td>
+                                        <td>
+                                            <%= item.description %>
+                                        </td>
+                                        <td>
+                                            <%= item.role %>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex justify-content-end gap-2">
+                                                <!-- Güncelle Butonu -->
+                                                <button class="btn btn-warning btn-sm" data-bs-toggle="modal"
+                                                    data-bs-target="#guncelModal" data-id="<%= item.id %>"
+                                                    data-name="<%= item.name %>" data-mail="<%= item.mail %>"
+                                                    data-profilpic="<%= item.imageurl %>"
+                                                    data-telephone="<%= item.telephone %>"
+                                                    data-address="<%= item.address %>"
+                                                    data-description="<%= item.description %>"
+                                                    data-role="<%= item.role %>">
+                                                    Güncelle
+                                                </button>
+
+                                                <!-- Sil Butonu -->
+                                                <form action="/createusers/<%= item.id %>/sil" method="POST"
+                                                    class="d-inline">
+                                                    <button type="submit" class="btn btn-danger btn-sm">Sil</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <% } %>
+                                        <% }) %>
+                                            <% } else { %>
+                                                <tr>
+                                                    <td colspan="9" class="text-center">Kayıt bulunamadı</td>
+                                                </tr>
+                                                <% } %>
+                    </tbody>
+
+                </table>
+            </div>
+            <!-- listeleme bitiyor -->
+
+        </div>
+    </div>
+</div>
+
+<!-- Güncelle Modal -->
+<div class="modal fade" id="guncelModal" tabindex="-1" aria-labelledby="guncelModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="guncelForm" method="POST" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="guncelModalLabel">Kullanıcı Güncelle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <input type="text" name="name" id="editName" class="form-control"
+                                placeholder="Kullanıcı Adı" />
+                        </div>
+                        <div class="col-md-6">
+                            <input type="email" name="mail" id="editmail" class="form-control"
+                                placeholder="Mail Giriniz mail@mail.com" required />
+                        </div>
+                        <div class="col-md-6">
+                            <input name='password' type="password" class="form-control" placeholder="Şİfrenizi Giriniz"
+                                required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Mevcut Profil Resmi</label>
+                            <div>
+                                <img id="currentProfilePic" src="" alt="Profil Resmi" class="img-thumbnail mb-2"
+                                    style="width:80px;height:80px;">
+                            </div>
+                            <input type="file" name="profilePic" accept="image/*" class="form-control"
+                                id="editprofilpic">
+                        </div>
+                        <div class="col-md-6">
+                            <input type="tel" name="telephone" id="edittelephone" class="form-control"
+                                placeholder="05xx xxx xx xx" />
+                        </div>
+                        <div class="col-md-6">
+                            <textarea name="address" id="editaddress" class="form-control" rows="3"
+                                placeholder="Adresinizi giriniz"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <textarea rows="2" name="description" id="editdescription" class="form-control"
+                                placeholder="Açıklama"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editrole" class="form-label">Rol Seçiniz</label>
+                            <select name="role" class="form-select" id="editrole" required>
+                                <option value="user">Okur Düzeltir Siler</option>
+                                <option value="editor">Okur Düzeltir</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Kaydet</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Güncelle Modal JS -->
+<script>
+    const guncelModal = document.getElementById('guncelModal');
+        guncelModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+
+        const id = button.getAttribute('data-id');
+        const name = button.getAttribute('data-name');
+        const mail = button.getAttribute('data-mail');
+        const profilepic = button.getAttribute('data-profilpic');
+        const telephone = button.getAttribute('data-telephone');
+        const address = button.getAttribute('data-address');
+        const description = button.getAttribute('data-description');
+        const role = button.getAttribute('data-role');
+
+        // Form action güncelle
+        const form = document.getElementById('guncelForm');
+        form.action = `/createusers/${id}/guncelle`;
+
+        // Inputları doldur
+        document.getElementById('editName').value = name;
+        document.getElementById('editmail').value = mail;
+        document.getElementById('edittelephone').value = telephone;
+        document.getElementById('editdescription').value = description;
+        document.getElementById('editrole').value = role;
+
+        // Mevcut profil resmini göster
+        document.getElementById('currentProfilePic').src = profilepic || '/default.png';
+        
+    });
+
+</script>

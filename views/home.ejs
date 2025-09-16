@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="tr">
+
+<%- include('./partials/head.ejs') %>
+
+
+
+
+  <body class="layout-fixed sidebar-expand-lg sidebar-open bg-body-tertiary">
+    <!--begin::App Wrapper-->
+    <div class="app-wrapper">
+      <!--begin::Header-->
+      <nav class="app-header navbar navbar-expand bg-body">
+        <!--begin::Container-->
+        <%- include('./partials/navbar.ejs') %>
+          <!--end::Container-->
+      </nav>
+      <!--end::Header-->
+      <!--begin::Sidebar-->
+      <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+        <!--begin::Sidebar Brand-->
+        <%- include('./partials/sidebarBrand.ejs') %>
+          
+
+          <!--end::Sidebar Brand-->
+          <!--begin::Sidebar Wrapper-->
+          <div class="sidebar-wrapper">
+            
+            <%- include('./partials/sidebar') %>
+          </div>
+          <!--end::Sidebar Wrapper-->
+      </aside>
+      <!--end::Sidebar-->
+      <!--begin::App Main-->
+      <main class="app-main">
+        <!--begin::App Content Header-->
+        <div class="app-content-header">
+          <!--begin::Container-->
+          <div class="container-fluid">
+            <!--begin::Row-->
+            <div class="row">
+              <div class="col-sm-6">
+                <h3 class="mb-0"></h3>
+              </div>
+              <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-end">
+                  <li class="breadcrumb-item"><a href="./home">Başlangıç</a></li>
+                  <li class="breadcrumb-item active" aria-current="page">Grafikler</li>
+                </ol>
+              </div>
+            </div>
+            <!--end::Row-->
+          </div>
+          <!--end::Container-->
+        </div>
+        <div class="app-content">
+          <!--begin::Container-->
+          <div class="container-fluid">
+            <!--begin::Row-->
+            
+
+          <%- include('./partials/_home.ejs') %>
+
+
+
+            <!--end::Row-->
+          </div>
+          <!--end::Container-->
+        </div>
+        <!--end::App Content-->
+      </main>
+      <!--end::App Main-->
+      <!--begin::Footer-->
+      <%- include('./partials/footer.ejs') %>
+        <!--end::Footer-->
+    </div>
+    <!--end::App Wrapper-->
+    <%- include('./partials/script.ejs') %>
+  </body>
+  <!--end::Body-->
+
+</html>

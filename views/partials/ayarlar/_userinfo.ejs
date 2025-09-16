@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kullanıcı Bilgileri</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: url('/images/background21.jpg') no-repeat center center fixed;
+      background-size: cover;
+      min-height: 100vh;
+    }
+
+    .card-container {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 5%;
+    }
+
+    .card {
+      border-radius: 15px;
+      box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(5px);
+
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.15);
+      /* daha saydam beyaz */
+      border-radius: 25px;
+      /* daha yuvarlak köşeler */
+      box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.3);
+      /* daha derin gölge */
+      backdrop-filter: blur(12px);
+      /* cam efekti için bulanıklık */
+      -webkit-backdrop-filter: blur(12px);
+      /* Safari desteği */
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      /* şeffaf kenarlık */
+    }
+
+    .card-header {
+      background: rgba(0, 123, 255, 0.8);
+      /* yarı saydam mavi */
+      border-radius: 25px 25px 0 0;
+      /* üst köşeler yuvarlak uyumlu */
+    }
+
+    .list-group-item {
+      background: rgba(255, 255, 255, 0.1);
+      /* şeffaf liste satırları */
+      border: none;
+      color: #fff;
+      /* yazılar beyaz */
+    }
+  </style>
+</head>
+
+<body>
+  <div class="d-flex justify-content-center mt-5">
+    <form method="POST" action="/userinfo">
+      <% userA.forEach(item=> { %>
+        <% if (item.parent_id==null) { %>
+          <div class="card shadow-sm" style="width: 400px;">
+            <div class="card-header bg-primary text-white text-center">
+              <h4 class="mb-0">Kullanıcı Bilgileri</h4>
+            </div>
+
+            <div class="card-body">
+              <div class="row align-items-center">
+
+                <!-- Sol: Bilgiler -->
+                <div class="col-md-8">
+                  <p><strong>ID:</strong>
+                    <%= item.id %>
+                  </p>
+                  <p><strong>İsim:</strong>
+                    <%= item.name %>
+                  </p>
+                  <p><strong>Email:</strong>
+                    <%= item.mail %>
+                  </p>
+                  <p><strong>Telefon:</strong>
+                    <%= item.telephone %>
+                  </p>
+                  <p><strong>Vergi Dairesi:</strong>
+                    <%= item.taxOffice %>
+                  </p>
+                  <p><strong>Vergi Numarası:</strong>
+                    <%= item.taxNumber %>
+                  </p>
+                  <p><strong>Adres:</strong>
+                    <%= item.address %>
+                  </p>
+                  <p><strong>Açıklama:</strong>
+                    <%= item.description %>
+                  </p>
+                  <p><strong>Rol:</strong>
+                    <%= item.role %>
+                  </p>
+                </div>
+
+                <!-- Sağ: Küçük Profil Resmi -->
+                <div class="col-md-4 text-center">
+                  <img src="<%= item.imageurl ? item.imageurl : '/default.png' %>" alt="Profil Resmi"
+                    class="rounded-circle shadow" style="width: 80px; height: 100px; object-fit: cover;">
+                </div>
+
+              </div>
+
+              <!-- Düzenle butonu (sadece superuser) -->
+              <% if (session.user && (session.user.role==="superadmin" || session.user.role==="user" )) { %>
+                <div class="text-center mt-3">
+                  <form>
+                    <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#guncelModal"
+                      data-id="<%= item.id %>" data-name="<%= item.name %>" data-mail="<%= item.mail %>"
+                      data-profilpic="<%= item.imageurl %>" data-telephone="<%= item.telephone %>"
+                      data-address="<%= item.address %>" data-description="<%= item.description %>">Güncelle</button>
+                  </form>
+                </div>
+                <% } %>
+            </div>
+
+
+          </div>
+          <% } %>
+            <% }) %>
+
+    </form>
+  </div>
+
+  <!-- Güncelle Modal -->
+  <div class="modal fade" id="guncelModal" tabindex="-1" aria-labelledby="guncelModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <form id="guncelForm" method="POST" enctype="multipart/form-data">
+          <div class="modal-header">
+            <h5 class="modal-title" id="guncelModalLabel">Kullanıcı Güncelle</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-3">
+
+              <!-- Ad Soyad -->
+              <div class="col-md-6">
+                <label for="editName" class="form-label">Ad Soyad</label>
+                <input type="text" name="name" id="editName" class="form-control" placeholder="Kullanıcı Adı" />
+              </div>
+
+              <!-- Email -->
+              <div class="col-md-6">
+                <label for="editmail" class="form-label">E-posta</label>
+                <input type="email" name="mail" id="editmail" class="form-control" placeholder="mail@mail.com"
+                  required />
+              </div>
+
+              <!-- Şifre -->
+              <div class="col-md-6">
+                <label for="password" class="form-label">Şifre</label>
+                <input name="password" type="password" class="form-control" placeholder="Şifrenizi giriniz" required />
+              </div>
+
+              <!-- Telefon -->
+              <div class="col-md-6">
+                <label for="edittelephone" class="form-label">Telefon</label>
+                <input type="tel" name="telephone" id="edittelephone" class="form-control"
+                  placeholder="05xx xxx xx xx" />
+              </div>
+
+              <!-- Adres -->
+              <div class="col-md-12">
+                <label for="editaddress" class="form-label">Adres</label>
+                <textarea name="address" id="editaddress" class="form-control" rows="3"
+                  placeholder="Adresinizi giriniz"></textarea>
+              </div>
+
+              <!-- Açıklama -->
+              <div class="col-md-12">
+                <label for="editdescription" class="form-label">Açıklama</label>
+                <textarea rows="1" name="description" id="editdescription" class="form-control"
+                  placeholder="Açıklama"></textarea>
+              </div>
+
+              <!-- Profil Resmi -->
+              <div class="col-md-12">
+                <label class="form-label">Mevcut Profil Resmi</label>
+                <div class="d-flex align-items-center mb-2">
+                  <img id="currentProfilePic" src="/uploads/<%= user.imageurl %>" alt="Profil Resmi"
+                    class="img-thumbnail me-3" style="width:80px;height:80px; object-fit: cover;">
+
+                  <input type="file" name="profilePic" accept="image/*" class="form-control" id="editprofilpic">
+                </div>
+
+                <!-- Eski resim yolunu gizli input ile gönder -->
+                <input type="hidden" name="oldImage" value="<%= user.imageurl %>">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Güncelle Modal JS -->
+  <script>
+    const guncelModal = document.getElementById('guncelModal');
+    guncelModal.addEventListener('show.bs.modal', function (event) {
+      const button = event.relatedTarget;
+
+      const id = button.getAttribute('data-id');
+      const name = button.getAttribute('data-name');
+      const mail = button.getAttribute('data-mail');
+      const profilepic = button.getAttribute('data-profilpic');
+      const telephone = button.getAttribute('data-telephone');
+      const address = button.getAttribute('data-address');
+      const description = button.getAttribute('data-description');
+
+
+      // Form action güncelle
+      const form = document.getElementById('guncelForm');
+      form.action = `/userinfo/${id}/guncelle`;
+
+      // Inputları doldur
+      document.getElementById('editName').value = name;
+      document.getElementById('editmail').value = mail;
+      document.getElementById('edittelephone').value = telephone;
+      document.getElementById('editdescription').value = description;
+
+
+      // Mevcut profil resmini göster
+      document.getElementById('currentProfilePic').src = profilepic || '/default.png';
+
+    });
+
+  </script>
+
+
+
+
+</body>
+
+</html>

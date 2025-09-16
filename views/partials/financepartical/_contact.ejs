@@ -1,0 +1,68 @@
+<style>
+    body {
+        background-image: url('/images/contact.jpg');
+        background-size: cover;       /* resim ekrana tam oturur */
+        background-position: center;  /* ortalar */
+        background-attachment: fixed; /* kaydırırken sabit kalır */
+    }
+
+    .contact-box {
+        background: rgba(255, 255, 255, 0.85); /* şeffaf beyaz */
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        max-width: 600px;
+        margin-top: -80px; /* kutuyu biraz yukarı alır */
+    }
+
+    .send_btn {
+        background-color: #d2b48c; /* kahverengi ton */
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        transition: background-color 0.3s ease;
+    }
+
+    .send_btn:hover {
+        background-color: #b8860b; /* koyu altın */
+    }
+</style>
+</head>
+
+<body>
+    <div class="d-flex justify-content-center align-items-center min-vh-100">
+        <div class="contact-box p-4">
+            <form action="/contact/gonder" method="POST">
+                <div class="mb-3">
+                    <% if (success) { %>
+                        <p style="color:green;">Mesajınız başarıyla gönderildi ✅</p>
+                    <% } %>
+                    <% if (error) { %>
+                        <p style="color:red;">Mesaj gönderilirken hata oluştu ❌</p>
+                    <% } %>
+                </div>
+                <div class="mb-3">
+                    <label for="editemail" class="form-label">E-posta Adresinizi Giriniz</label>
+                    <input type="email" name="email" class="form-control" id="editemail" placeholder="name@example.com" required>
+                </div>
+                <div class="mb-3">
+                    <label for="editname" class="form-label">Name</label>
+                    <input type="text" name="name" class="form-control" id="editname" placeholder="Adınızı Giriniz" required>
+                </div>
+                <div class="mb-3">
+                    <label for="editSubject" class="form-label">Konu</label>
+                    <input type="text" name="subject" class="form-control" id="editSubject" placeholder="Konu hakkında" required>
+                </div>
+                <div class="mb-3">
+                    <label for="editstory" class="form-label">Mesaj</label>
+                    <textarea name="message" class="form-control" id="editstory" rows="5" placeholder="Mesajınızı giriniz" required></textarea>
+                </div>
+                <div class="text-center">
+                    <button type="submit" class="send_btn">Gönder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>

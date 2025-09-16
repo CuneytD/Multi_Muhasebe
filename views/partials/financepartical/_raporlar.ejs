@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aylık Raporlar</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    .card {
+      border-radius: 1rem;
+    }
+
+    .money {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table thead th {
+      position: sticky;
+      top: 0;
+      background: #fff;
+      z-index: 2;
+    }
+
+    .month-summary {
+      background: #f8f9fa;
+      border-radius: .75rem;
+    }
+
+    .table-success tbody tr td {
+      background-color: #e9f7ef !important;
+    }
+
+    .table-danger tbody tr td {
+      background-color: #fbeaea !important;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+
+      .card {
+        break-inside: avoid;
+      }
+    }
+
+     .card-body {
+    display: auto;
+    gap: 1rem;
+    flex-wrap: wrap; /* mobilde alt alta geçmesi için */
+  }
+
+  .table-container {
+    flex: 1 1 48%;
+    max-height: 350px; /* sabit maksimum yükseklik */
+    
+    overflow-y: auto; /* scroll */
+  }
+
+  @media (max-width: 992px) {
+    .table-container {
+      flex: 1 1 100%; /* mobilde alt alta */
+    }
+  }
+  </style>
+</head>
+
+<body>
+  <div class="container py-4">
+
+    <!-- ÜST KISIM -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <h1 class="h3 m-0">Aylık Finans Raporu</h1>
+
+      <div class="d-flex align-items-center gap-2 no-print">
+        <form method="GET" action="/raporlar" class="d-flex gap-3 align-items-end flex-wrap">
+          <!-- Yıl Seçimi -->
+          <div>
+            <label for="y" class="form-label">Yıl</label>
+            <select name="y" id="y" class="form-select" onchange="this.form.submit()">
+              <% for (let y=2022; y <=new Date().getFullYear() + 1; y++) { %>
+                <option value="<%= y %>" <%=y===Number(selectedYear) ? 'selected' : '' %>><%= y %>
+                </option>
+                <% } %>
+            </select>
+          </div>
+
+          <!-- Ay Seçimi -->
+          <div>
+            <label for="m" class="form-label">Ay</label>
+            <select name="m" id="m" class="form-select" onchange="this.form.submit()">
+              <% const
+                aylar=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+                aylar.forEach((ay, i)=> {
+                const ayValue = i + 1;
+                %>
+                <option value="<%= ayValue %>" <%=ayValue===Number(selectedMonth) ? 'selected' : '' %>><%= ay %>
+                </option>
+                <% }) %>
+            </select>
+          </div>
+
+          <button class="btn btn-outline-secondary" type="button" onclick="window.print()">Yazdır / PDF</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- RAPOR KARTLARI -->
+    <% (reports || []).forEach(function(m, idx) { const gelirler=m.gelirler || []; const giderler=m.giderler || [];
+      const gelirToplam=m.totals.gelirToplam || gelirler.reduce((sum, g)=> sum + (Number(g.tutar)||0), 0);
+      const giderToplam = m.totals.giderToplam || giderler.reduce((sum, g) => sum + (Number(g.tutar)||0), 0);
+      const openingCarry = Number(m.openingCarry) || 0;
+      const closingCarry = openingCarry + (gelirToplam - giderToplam);
+      %>
+      <div class="card shadow-sm mb-4">
+        <!-- Başlık -->
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-primary rounded-pill">
+              <%= String(idx+1).padStart(2,'0') %>
+            </span>
+            <h2 class="h5 m-0">
+              <%= m.monthLabel %>
+            </h2>
+          </div>
+          <div class="text-end small">
+            Önceki Aydan Devir:
+            <span class="fw-semibold money">
+              <%= openingCarry.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}) %> TL
+            </span>
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="card-body">
+          <div class="row g-4">
+            <!-- Gelirler -->
+            <div class="col-12 col-lg-6">
+              <h3 class="h6 mb-2">Gelirler</h3>
+              <div class="table-responsive" style="max-height:400px; overflow-y:auto;">
+                <table class="table table-sm table-striped table-success align-middle">
+                  <thead>
+                    <tr>
+                      <th style="width:110px;">Tarih</th>
+                      <th>Name</th>
+                      <th class="text-end" style="width:140px;">Tutar (TL)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% if (gelirler.length===0) { %>
+                      <tr>
+                        <td colspan="3" class="text-muted">Kayıt yok</td>
+                      </tr>
+                      <% } else { gelirler.forEach(g=> { %>
+                        <tr>
+                          <td>
+                            <%= g.tarih ? g.tarih.slice(0,10) : '' %>
+                          </td>
+                          <td>
+                            <%= g.name || '' %>
+                          </td>
+                          <td class="text-end money">
+                            <%=
+                              (Number(g.tutar)||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})
+                              %>
+                          </td>
+                        </tr>
+                        <% }) } %>
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <th colspan="2" class="text-end">Toplam Gelir</th>
+                      <th class="text-end money">
+                        <%= gelirToplam.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}) %>
+                      </th>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- Giderler -->
+            <div class="col-12 col-lg-6">
+              <h3 class="h6 mb-2">Giderler</h3>
+              <div class="table-responsive" style="max-height:400px; overflow-y:auto;">
+                <table class="table table-sm table-striped table-danger align-middle">
+                  <thead>
+                    <tr>
+                      <th style="width:110px;">Tarih</th>
+                      <th>Name</th>
+                      <th class="text-end" style="width:140px;">Tutar (TL)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% if (giderler.length===0) { %>
+                      <tr>
+                        <td colspan="3" class="text-muted">Kayıt yok</td>
+                      </tr>
+                      <% } else { giderler.forEach(g=> { %>
+                        <tr>
+                          <td>
+                            <%= g.tarih ? g.tarih.slice(0,10) : '' %>
+                          </td>
+                          <td>
+                            <%= g.gname || '' %>
+                          </td>
+                          <td class="text-end money">
+                            <%=
+                              (Number(g.tutar)||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})
+                              %>
+                          </td>
+                        </tr>
+                        <% }) } %>
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <th colspan="2" class="text-end">Toplam Gider</th>
+                      <th class="text-end money">
+                        <%= giderToplam.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}) %>
+                      </th>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+
+
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="card-footer">
+          <div class="month-summary p-3">
+            <div class="row row-cols-5 text-center">
+              <div class="col">
+                <div class="text-muted small">Önceki Aydan Devir</div>
+                <div class="fs-6 fw-semibold money text-success">
+                  <%= openingCarry.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}) %> TL
+                </div>
+              </div>
+              <div class="col">
+                <div class="text-muted small">Total Gelir</div>
+                <div class="fs-6 fw-semibold money text-success">
+                  <%= m.totals.totalGelir.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}) %>
+                    TL
+                </div>
+              </div>
+              <div class="col">
+                <div class="text-muted small">Toplam Gider</div>
+                <div class="fs-6 fw-semibold money text-danger">
+                  <%= m.totals.totalGider.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}) %>
+                    TL
+                </div>
+              </div>
+              <div class="col">
+                <div class="text-muted small">Aylık Kalan</div>
+                <div class="fs-6 fw-semibold money <%= (closingCarry>=0 ? 'text-success':'text-danger') %>">
+                  <%= closingCarry.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}) %> TL
+                </div>
+              </div>
+              <div class="col">
+                <div class="text-muted small">Sonraki Aya Devir</div>
+                <div class="fs-6 fw-semibold money">
+                  <%= closingCarry.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}) %> TL
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <% }) %>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,82 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <!-- şirket kayıt formu -->
+    <div class="col-md-6 mb-4">
+      <div class="card shadow-lg form-card">
+        <div class="card-header text-center bg-primary text-white">
+          <h4>Kullanıcı Kayıt Formu</h4>
+        </div>
+        <div class="card-body">
+          <form action="/register/ekle" method="POST">
+            <!-- Name -->
+            <div class="mb-3">
+              <label for="Name" class="form-label">Ad Soyad</label>
+              <input type="text" class="form-control" id="Name" name="name" placeholder="Adınızı ve soyadınızı giriniz" required>
+            </div>
+            <!-- Address -->
+            <div class="mb-3">
+              <label for="address" class="form-label">Adres</label>
+              <textarea class="form-control" id="address" name="address" rows="2" placeholder="Adresinizi giriniz"></textarea>
+            </div>
+            <!-- Mail -->
+            <div class="mb-3">
+              <label for="mail" class="form-label">E-Posta</label>
+              <input type="email" class="form-control" id="mail" name="mail" placeholder="ornek@mail.com" required>
+            </div>
+            <!-- password -->
+            <div class="mb-3">
+              <label for="password" class="form-label">Şifre</label>
+              <input type="password" class="form-control" id="password" name="password" placeholder="Şifrenizi Giriniz" required>
+            </div>
+            <!-- Telephone -->
+            <div class="mb-3">
+              <label for="telephone" class="form-label">Telefon</label>
+              <input type="tel" class="form-control" id="telephone" name="telephone" placeholder="+90 5xx xxx xx xx">
+            </div>
+            <!-- Tax Office -->
+            <div class="mb-3">
+              <label for="taxOffice" class="form-label">Vergi Dairesi</label>
+              <input type="text" class="form-control" id="taxOffice" name="taxOffice" placeholder="Vergi dairesi adı">
+            </div>
+            <!-- Tax Number -->
+            <div class="mb-3">
+              <label for="taxNumber" class="form-label">Vergi Numarası</label>
+              <input type="number" class="form-control" id="taxNumber" name="taxNumber" placeholder="Vergi numaranızı giriniz">
+            </div>
+            <!-- açıklama -->
+            <div class="mb-3">
+              <label for="description" class="form-label">Açıklama</label>
+              <input type="description" class="form-control" id="description" name="description" placeholder="Açıklama">
+            </div>
+            <!-- Submit Button -->
+            <div class="d-grid">
+              <button type="submit" class="btn btn-success">Kaydet</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  body {
+    background: url('/images/backgroundregister.jpg') no-repeat center center fixed;
+    background-size: cover;
+    min-height: 100vh;
+    display: flex;
+    align-items: center; /* dikey ortalama */
+    justify-content: center; /* yatay ortalama */
+  }
+
+  /* Form kutusunu yarı saydam yapma */
+  .form-card {
+    background: rgba(255, 255, 255, 0.85); /* %85 opak beyaz */
+    border-radius: 15px;
+  }
+
+  .form-card .card-header {
+    background: rgba(0, 123, 255, 0.9); /* Bootstrap mavi, biraz saydam */
+    border-radius: 15px 15px 0 0;
+  }
+</style>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr">
+<%- include('./partials/head') %>
+
+  <body class="layout-fixed sidebar-expand-lg sidebar-open bg-body-tertiary">
+    <!--begin::App Wrapper-->
+    <div class="app-wrapper">
+      <!--begin::Header-->
+      <nav class="app-header navbar navbar-expand bg-body">
+        <!--begin::Container-->
+        <%- include('./partials/navbar') %>
+      </nav>
+
+      <!--begin::Sidebar Brand-->
+      <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+        <%- include('./partials/sidebarBrand') %>
+          <!--end::Sidebar Brand-->
+
+          <!-- Sidebar -->
+          <div class="sidebar-wrapper">
+            <%- include('./partials/sidebar') %>
+          </div>
+      </aside>
+
+
+
+      <%- include('./partials/financepartical/_raporlar.ejs', { reports, selectedYear, selectedMonth }) %>
+
+
+
+
+
+
+      <!-- Footer -->
+      <%- include('./partials/footer') %>
+
+        <!-- Scripts -->
+        <%- include('./partials/script') %>
+    </div>
+  </body>
+
+</html>

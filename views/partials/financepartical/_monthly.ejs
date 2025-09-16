@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AnaSayfa</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        h1 {
+            text-align: start;
+            /* baştan hizalı */
+            margin-bottom: 20px;
+            /* altına boşluk bırak */
+        }
+
+        .chart-container {
+            display: flex;
+            justify-content: center;
+            /* grafikleri ortala */
+            gap: 20px;
+            /* grafikler arası boşluk */
+            flex-wrap: wrap;
+            /* küçük ekranlarda alt alta gelsin */
+        }
+
+        .chart-box {
+            width: 970px;
+            height: 510px;
+            border: 5px solid #896C6C;
+            /* çerçeve rengi */
+            border-radius: 30px;
+            /* yuvarlak köşe */
+            overflow: hidden;
+            /* köşelerden taşan grafikleri gizle */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+            margin: 5px;
+        }
+
+
+
+        .monthly-box {
+            background-color: #EEE6CA;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="chart-container">        
+        <div class="chart-box monthly-box">
+            <canvas id="monthlyChart"></canvas>
+        </div>
+    </div>
+
+    <script id="chart-data" type="application/json">
+    <%- JSON.stringify({
+        months: months || [],
+        incomes : incomes || [],
+        expenses : expenses || []
+    }) %>
+  </script>
+
+    <script>
+        const chartData = JSON.parse(document.getElementById("chart-data").textContent);
+
+
+
+
+        // Aylık Grafik
+        new Chart(document.getElementById("monthlyChart"), {
+            type: "bar",
+            data: {
+                labels: chartData.months,
+                datasets: [
+                    {
+                        label: "Gelir",
+                        data: chartData.incomes,
+                        backgroundColor: "#3338A0"
+                    },
+                    {
+                        label: "Gider",
+                        data: chartData.expenses,
+                        backgroundColor: '#E5BEB5'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: "top" }
+                },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    </script>
+</body>
+
+</html>

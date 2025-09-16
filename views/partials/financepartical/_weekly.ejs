@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>AnaSayfa</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    h1 {
+      text-align: start; /* baştan hizalı */
+      margin-bottom: 20px; /* altına boşluk bırak */
+    }
+
+    .chart-container {
+      display: flex;
+      justify-content: center; /* grafikleri ortala */
+      gap: 20px; /* grafikler arası boşluk */
+      flex-wrap: wrap; /* küçük ekranlarda alt alta gelsin */
+    }
+
+    .chart-box {
+      width: 970px;  
+      height: 510px;  
+      border: 5px solid #896C6C; /* çerçeve rengi */
+      border-radius: 30px; /* yuvarlak köşe */
+      overflow: hidden; /* köşelerden taşan grafikleri gizle */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px; 
+      margin: 5px;
+    }
+
+    .weekly-box {
+      background-color: #F5FAE1; 
+    }
+
+   
+
+    canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+  </style>
+</head>
+<body> 
+
+  <div class="chart-container">
+    <div class="chart-box weekly-box">
+      <canvas id="weeklyChart"></canvas>
+    </div>    
+  </div>
+
+  <script id="chart-data" type="application/json">
+    <%- JSON.stringify({
+       labels : labels || [], 
+      data: data || [],
+      gelirdata: gelirdata || [],
+    }) %>
+  </script>
+
+  <script>
+    const chartData = JSON.parse(document.getElementById("chart-data").textContent);
+
+    // Haftalık Grafik
+    new Chart(document.getElementById("weeklyChart"), {
+      type: "bar",
+      data: {
+        labels: chartData.labels,
+        datasets: [
+          { data: chartData.data,
+          label: "Haftalık Harcama Listesi",
+          backgroundColor:'#FAA533', 
+          borderColor: '#000000',
+          borderWidth: 2,
+        },
+        { data: chartData.gelirdata,
+          label: "Haftalık Gelir Listesi" ,         
+          backgroundColor: '#0BA6DF',
+          borderColor: '#000000',
+          borderWidth: 2,
+        }
+      ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: "top" }
+        },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+
+    
+  </script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<div class="container mt-4">
+    <form method="GET" action="/gelir" class="row g-3 align-items-end">
+        <!-- Yıl Listesi  -->
+        <div class="col-md-2 col-sm-4 col-6">
+            <label for="y" class="form-label">Yıl</label>
+            <select name="y" id="y" class="form-select" onchange="this.form.submit()">
+                <% for (let y=2022; y <=new Date().getFullYear()+1; y++) { %>
+                    <option value="<%= y %>" <%=(y==selectedYear) ? 'selected' : '' %>><%= y %>
+                    </option>
+                    <% } %>
+            </select>
+        </div>
+        <!-- Ay Listesi  -->
+        <div class="col-md-2 col-sm-4 col-6">
+            <label for="m" class="form-label">Ay</label>
+            <select name="m" id="m" class="form-select" onchange="this.form.submit()">
+                <% const
+                    aylar=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+                    %>
+                    <% aylar.forEach((ay, i)=> {
+                        const ayValue = String(i+1).padStart(2,'0'); // 01, 02, ... 12
+                        %>
+                        <option value="<%= ayValue %>" <%=(ayValue==String(selectedMonth).padStart(2,'0')) ? 'selected'
+                            : '' %>>
+                            <%= ay %>
+                        </option>
+                        <% }) %>
+            </select>
+        </div>
+    </form>
+
+
+
+    <!-- Gelir Kartı ve Yeni Ekle Butonu -->
+    <div class="container mt-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3 position-relative">
+                    <div class="col-md-3 col-sm-6 col-12">
+                        <div class="info-box text-bg-success bg-gradient">
+                            <span class="info-box-icon"><i class="bi bi-calendar3"></i></span>
+                            <div class="info-box-content">
+                                <span class="info-box-text">Toplam Gelir</span>
+                                <span class="info-box-number">
+                                    <%= Number(toplamGelir).toLocaleString('tr-TR', { style: 'currency' ,
+                                        currency:'TRY'}) %>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary position-absolute" style="right: 0; bottom: 0;" type="button"
+                        data-bs-toggle="modal" data-bs-target="#gelirModal">
+                        + Yeni Ekle
+                    </button>
+                </div>
+
+                <!-- Gelir Ekle Modal -->
+                <div class="modal fade" id="gelirModal" tabindex="-1" aria-labelledby="gelirModalLabel"
+                    aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <form action="/gelir/gelir-ekle" method="POST">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="gelirModalLabel">Gelirlerinizi Ekleyin</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Kapat"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <input type="text" name="gelir_name" class="form-control"
+                                                placeholder="Gelir Adı" required />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input type="text" name="gelir_tutar" class="form-control"
+                                                placeholder="Gelir Tutarı" required />
+                                        </div>
+                                        
+                                        <div class="col-md-6">
+                                            <input type="date" name="gelir_tarih" class="form-control" required />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <textarea name="description" class="form-control" rows="2"
+                                                placeholder="Açıklama"></textarea>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input type="checkbox" name="isActive" id="isActive"
+                                                    class="form-check-input" />
+                                                <label class="form-check-label" for="isActive">Aktif / Pasif</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="submit" class="btn btn-success">Kaydet</button>
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Kapat</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gelir Listesi Tablosu -->
+                <div class="table-responsive mt-3">
+                    <table class="table table-bordered table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Gelir Adı</th>
+                                <th>Gelir Tutarı</th>
+                                <th>Açıklama</th>
+                                <th>Gelir Tarihi</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (gelirlist && gelirlist.length> 0) { %>
+                                <% gelirlist.forEach(item=> { %>
+                                    <tr>
+                                        <td>
+                                            <%= item.id %>
+                                        </td>
+                                        <td>
+                                            <%= item.gelir_name %>
+                                        </td>
+                                        <td>
+                                            <%= Number(item.gelir_tutar).toLocaleString('tr-TR', { style: 'currency' ,
+                                                currency: 'TRY' }) %>
+                                        </td>
+                                        <td>
+                                            <%= item.description %>
+                                        </td>
+                                        <td>
+                                            <%= item.gelir_tarih %>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-warning btn-sm" data-bs-toggle="modal"
+                                                data-bs-target="#guncelModal" data-id="<%= item.id %>"
+                                                data-gelir_name="<%= item.gelir_name %>"
+                                                data-gelir_tutar="<%= item.gelir_tutar %>"
+                                                data-description="<%= item.description %>"
+                                                data-gelirtarih="<%= item.gelir_tarih %>"
+                                                data-active="<%= item.isActive %>">
+                                                Güncelle
+                                            </button>
+
+                                            <form action="/gelir/<%= item.id %>/sil" method="POST" class="d-inline"
+                                                onsubmit="return confirm('Bu ürünü silmek istediğinize emin misiniz?');">
+                                                <button type="submit" class="btn btn-danger btn-sm">Sil</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                        <% } else { %>
+                                            <tr>
+                                                <td colspan="6" class="text-center">Kayıt bulunamadı</td>
+                                            </tr>
+                                            <% } %>
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gelir Güncelle Modal -->
+    <div class="modal fade" id="guncelModal" tabindex="-1" aria-labelledby="guncelModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form id="guncelForm" method="POST">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="guncelModalLabel">Gelir Güncelle</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <input type="text" name="gelir_name" id="editName" class="form-control"
+                                    placeholder="Gelir Adı" />
+                            </div>
+                            <div class="col-md-6">
+                                <input type="number" name="gelir_tutar" id="editTutar" class="form-control"
+                                    placeholder="Gelir Tutarı" step="0.01" min="0" required />
+                            </div>
+                            <div class="col-md-6">
+                                <input type="text" name="description" id="editdescription" class="form-control"
+                                    placeholder="Açıklama" />
+                            </div>
+                            <div class="col-md-6">
+                                <input type="date" name="gelir_tarih" id="editTarih" class="form-control"
+                                    placeholder="Gelir Tarihi" required />
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input type="checkbox" name="isActive" id="editActive" class="form-check-input" />
+                                    <label class="form-check-label" for="editActive">Aktif / Pasif</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success">Kaydet</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Güncelle Modal JS -->
+    <script>
+        const guncelModal = document.getElementById('guncelModal');
+        guncelModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+
+            const id = button.getAttribute('data-id');
+            const gelir_name = button.getAttribute('data-gelir_name');
+            const gelir_tutar = button.getAttribute('data-gelir_tutar');
+            const description = button.getAttribute('data-description');
+            const gelir_tarih = button.getAttribute('data-gelirtarih');
+            const active = button.getAttribute('data-active') === "true";
+
+            const form = document.getElementById('guncelForm');
+            form.action = `/gelir/${id}/guncelle`;
+
+            document.getElementById('editName').value = gelir_name;
+            document.getElementById('editTutar').value = gelir_tutar;
+            document.getElementById('editdescription').value = description;
+            document.getElementById('editTarih').value = gelir_tarih;
+            document.getElementById('editActive').checked = active;
+        });
+    </script>
