@@ -1,28 +1,23 @@
 const express = require("express");
 const router = express.Router();
 const authController = require("../../Controllers/AyarlarController/authController");
-
 const checkRole = require('../../middleware/checkRole');
-const upload = require('../../middleware/upload'); // senin upload.js dosyan
+const authMiddleware = require('../../middleware/auth');
+
 // Giriş sayfası
-router.get("/",
-    upload.single('profilePic'),
-    authController.getLogin);
+router.get("/", authController.getLogin);
 
 // Giriş işlemi
-router.post("/",
-    upload.single('profilePic'),
-    authController.postLogin);
-
+router.post("/", authController.postLogin);
 
 // Home sayfası
 router.get("/home", 
+    authMiddleware,
     checkRole('superadmin', 'user', 'editor'), 
-    upload.single('profilePic'),
-    authController.getHome);
+    authController.getHome
+);
 
 // Çıkış işlemi
 router.get("/logout", authController.logout);
-
 
 module.exports = router;

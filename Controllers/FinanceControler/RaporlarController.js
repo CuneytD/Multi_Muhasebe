@@ -1,10 +1,14 @@
-const db = require("../../data/database");
+const sqlite3 = require("sqlite3").verbose();
 
 exports.getRaporList = (req, res) => {
+  if (!req.session.user) return res.redirect("/login");
+
+  const tenantDb = new sqlite3.Database(req.session.user.db_path);
+
   const selectYear = req.query.y || new Date().getFullYear();
   const selectMonth = req.query.m || (new Date().getMonth() + 1); // Number olarak bırak
 
-  const likeParam = `${selectYear}-${String(selectMonth).padStart(2,'0')}`; // "2025-09"
+  const likeParam = `${selectYear}-${String(selectMonth).padStart(2, '0')}`; // "2025-09"
 
   const gelir_sql = `
     SELECT id, gelir_tarih as tarih, gelir_tutar as tutar, gelir_name as name
@@ -26,23 +30,28 @@ exports.getRaporList = (req, res) => {
       IFNULL((SELECT SUM(gider_price) FROM company_gider WHERE odeme_tarihi < ? || '-01'),0) as prevGider
   `;
 
-  db.get(prev_sql, [likeParam, likeParam], (errPrev, prev) => {
-    if (errPrev) return res.status(500).send("Önceki ay verileri alınamadı: " + errPrev.message);
+  tenantDb.get(prev_sql, [likeParam, likeParam], (errPrev, prev) => {
+    if (errPrev)
+      return res.status(500).send("Önceki ay verileri alınamadı: " + errPrev.message);
 
     const openingCarry = (prev?.prevGelir || 0) - (prev?.prevGider || 0);
 
-    db.all(gelir_sql, [likeParam], (errGelir, gelirler) => {
-      if (errGelir) return res.status(500).send("Gelir listesi alınamadı: " + errGelir.message);
+    tenantDb.all(gelir_sql, [likeParam], (errGelir, gelirler) => {
+      if (errGelir)
+        return res.status(500).send("Gelir listesi alınamadı: " + errGelir.message);
 
-      db.all(gider_sql, [likeParam], (errGider, giderler) => {
-        if (errGider) return res.status(500).send("Gider listesi alınamadı: " + errGider.message);
+      tenantDb.all(gider_sql, [likeParam], (errGider, giderler) => {
+        if (errGider)
+          return res.status(500).send("Gider listesi alınamadı: " + errGider.message);
 
         const gelirToplam = gelirler.reduce((sum, g) => sum + (Number(g.tutar) || 0), 0);
         const giderToplam = giderler.reduce((sum, g) => sum + (Number(g.tutar) || 0), 0);
-
         const closingCarry = openingCarry + (gelirToplam - giderToplam);
 
-        const aylar = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+        const aylar = [
+          "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+          "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+        ];
         const monthLabel = aylar[Number(selectMonth) - 1];
 
         const reports = [{
@@ -57,10 +66,10 @@ exports.getRaporList = (req, res) => {
         }];
 
         res.render("raporlar", {
-              reports,
-              selectedYear: selectYear,       // <-- burası önemli
-              selectedMonth: Number(selectMonth),
-              totals: reports[0].totals 
+          reports,
+          selectedYear: selectYear,
+          selectedMonth: Number(selectMonth),
+          totals: reports[0].totals
         });
       });
     });

@@ -1,6 +1,10 @@
+// controllers/ayarlar/authController.js
+
 const bcrypt = require("bcrypt");
+const sqlite3 = require("sqlite3").verbose();
+const path = require("path");
 const UserInfo = require("../../models/AyarlarModel/UserInfo");
-const db = require("../../data/database");
+const masterDb = require("../../data/MasterDB"); // main.db
 
 // Hardcoded Superadmin
 const superAdmin = {
@@ -9,6 +13,7 @@ const superAdmin = {
   role: "superadmin",
   name: "Super Admin",
   imageurl: "/default.png",
+  db_path: null
 };
 
 // Giriş Sayfası (GET)
@@ -31,47 +36,80 @@ exports.postLogin = (req, res) => {
       mail: superAdmin.mail,
       role: superAdmin.role,
       imageurl: superAdmin.imageurl || "/default.png",
+      db_path: null
     };
     return res.redirect("/home");
   }
 
-  // --- DB'den kullanıcıları çek ---
-  UserInfo.getAll(db, (err, users) => {
-    if (err) {
-      console.error("DB Hatası:", err);
-      return res.status(500).send("Sunucu hatası");
+  // --- Master DB'den tenant DB yolunu al ---
+  masterDb.get(
+    "SELECT db_path FROM kiraci WHERE email = ?",
+    [mail],
+    (err, row) => {
+      if (err) {
+        console.error("Master DB hatası:", err);
+        return res.status(500).send("Sunucu hatası");
+      }
+
+      if (!row) {
+        return res.status(401).send("Kullanıcı bulunamadı");
+      }
+
+      const tenantDbPath = row.db_path;
+
+      // Tenant DB'ye bağlan
+      const tenantDb = new sqlite3.Database(
+        tenantDbPath,
+        sqlite3.OPEN_READWRITE,
+        (err) => {
+          if (err) {
+            console.error("Tenant DB bağlanma hatası:", err);
+            return res.status(500).send("Tenant DB bağlanamadı");
+          }
+
+          // Kullanıcıyı tenant DB’den çek
+          UserInfo.getAll(tenantDb, (err, users) => {
+            if (err) {
+              console.error("Tenant DB kullanıcı hatası:", err);
+              return res.status(500).send("Tenant DB hatası");
+            }
+
+            const user = users.find(u => u.mail === mail);
+            if (!user) return res.status(401).send("Geçersiz kullanıcı");
+
+            if (!bcrypt.compareSync(password, user.password))
+              return res.status(401).send("Geçersiz şifre");
+
+            // Login başarılı → session
+            req.session.user = {
+              id: user.id,
+              name: user.name,
+              mail: user.mail,
+              role: user.role,
+              imageurl: user.imageurl || "/default.png",
+              db_path: tenantDbPath // bundan sonra tüm işlemler bu DB üzerinden
+            };
+
+            return res.redirect("/home");
+          });
+        }
+      );
     }
-
-    // Mail eşleşen kullanıcıyı bul
-    const user = users.find((u) => u.mail === mail);
-    if (!user) {
-      return res.status(401).send("Geçersiz kullanıcı adı");
-    }
-
-    // Şifre kontrolü
-    if (!bcrypt.compareSync(password, user.password)) {
-      return res.status(401).send("Geçersiz şifre");
-    }
-
-    // Giriş başarılı
-    req.session.user = {
-      id: user.id,
-      name: user.name,
-      mail: user.mail,
-      role: user.role, // DB'den gelen role
-      imageurl: user.imageurl || "/default.png",
-    };
-
-    return res.redirect("/home");
-  });
+  );
 };
 
-// anasayfa grafik göstermesi ve GET Home
-
-// anasayfa grafik göstermesi ve GET Home
+// GET Home (grafikler vs.) → tenant DB üzerinden çalışır
 exports.getHome = (req, res) => {
+  if (!req.session.user) return res.redirect("/");
+
+  // Superadmin sabit db yoksa işlemleri master DB ile yapabilirsin
+  const dbPath = req.session.user.db_path;
+  const tenantDb = dbPath
+    ? new sqlite3.Database(dbPath)
+    : masterDb; // Superadmin için fallback
+
   // Haftalık giderler (son 7 gün)
-  db.all(
+  tenantDb.all(
     `SELECT strftime("%w", odeme_tarihi) AS day, SUM(gider_price) AS total
      FROM company_gider
      WHERE odeme_tarihi >= date("now", "-6 days")
@@ -99,19 +137,17 @@ exports.getHome = (req, res) => {
       const weeklyLabels = getWeeklyDates();
       const weekStart = weeklyLabels[0];
       const weekEnd = weeklyLabels[weeklyLabels.length - 1];
-      const weeklyLabelText = `${weekStart} - ${weekEnd}`; // Dinamik label
+      const weeklyLabelText = `${weekStart} - ${weekEnd}`;
 
-      // Haftalık verileri doldur
       const weeklyData = Array(7).fill(0);
-      weeklyRows.forEach((r) => {
-        let dayIndex = parseInt(r.day, 10); // 0 = Pazar, 6 = Cumartesi
-        // Eğer 0 = Pazar ve biz haftayı Pazartesi başlatmak istersek
+      weeklyRows.forEach(r => {
+        let dayIndex = parseInt(r.day, 10);
         dayIndex = dayIndex === 0 ? 6 : dayIndex - 1;
         weeklyData[dayIndex] = r.total;
       });
 
       // Aylık gelir
-      db.all(
+      tenantDb.all(
         `SELECT strftime("%m", gelir_tarih) AS month, SUM(gelir_tutar) AS total_income
          FROM gelir
          WHERE gelir_tarih >= date("now", "start of year")
@@ -125,7 +161,7 @@ exports.getHome = (req, res) => {
           }
 
           // Aylık gider
-          db.all(
+          tenantDb.all(
             `SELECT strftime("%m", odeme_tarihi) AS month, SUM(gider_price) AS total_expense
              FROM company_gider
              WHERE odeme_tarihi >= date("now", "start of year")
@@ -140,30 +176,30 @@ exports.getHome = (req, res) => {
 
               const monthNames = [
                 "Ocak","Şubat","Mart","Nisan","Mayıs","Haziran",
-                "Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık",
+                "Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"
               ];
 
               const monthlyIncome = Array(12).fill(0);
               const monthlyExpense = Array(12).fill(0);
 
-              incomeRows.forEach((r) => {
+              incomeRows.forEach(r => {
                 const monthIndex = parseInt(r.month, 10) - 1;
                 monthlyIncome[monthIndex] = r.total_income;
               });
 
-              expenseRows.forEach((r) => {
+              expenseRows.forEach(r => {
                 const monthIndex = parseInt(r.month, 10) - 1;
                 monthlyExpense[monthIndex] = r.total_expense;
               });
 
               res.render("home", {
                 user: req.session.user,
-                weeklyLabels: weeklyLabels || [],
-                weeklyData: weeklyData || [],
-                weeklyLabelText: weeklyLabelText, // Dinamik label
-                monthlyLabels: monthNames || [],
-                monthlyIncome: monthlyIncome || [],
-                monthlyExpense: monthlyExpense || [],
+                weeklyLabels,
+                weeklyData,
+                weeklyLabelText,
+                monthlyLabels: monthNames,
+                monthlyIncome,
+                monthlyExpense
               });
             }
           );
@@ -172,7 +208,6 @@ exports.getHome = (req, res) => {
     }
   );
 };
-
 
 // Logout
 exports.logout = (req, res) => {

@@ -12,7 +12,7 @@ if (!fs.existsSync(uploadPath)) {
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, "public/uploads/");   
+    cb(null, uploadPath );   
   }, 
 
 

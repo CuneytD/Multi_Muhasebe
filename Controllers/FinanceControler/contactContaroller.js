@@ -25,7 +25,7 @@ exports.postContact = async (req, res) => {
     
     // Mail ayarları
     const mailOptions = {
-      from: "process.env.EMAIL_USER,", // hep bu adres olacak
+      from: process.env.EMAIL_USER, // hep bu adres olacak
       to: "cudemirturk@gmail.com", // hep sana gelecek
       subject: subject,      
       text: `Gönderen: ${name} (${email})\n\nMesaj:\n${message}`,

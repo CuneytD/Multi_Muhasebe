@@ -18,7 +18,7 @@ class UserInfo {
     
   }
 
-  static createTable(db) {
+  static createTable(db, callback) {
     db.run(`
       CREATE TABLE IF NOT EXISTS user (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -33,17 +33,17 @@ class UserInfo {
         taxNumber TEXT,
         description TEXT,
         role TEXT CHECK(role IN ('user', 'editor', 'superadmin')) NOT NULL,
-        FOREIGN KEY (parent_id) REFERENCES users(id)   
+        FOREIGN KEY (parent_id) REFERENCES user(id)   
         
       )
-    `);
+    `, callback );
   }
 
   save(db, callback) {
     db.run(
       `INSERT INTO user (parent_id, imageurl, name, address, mail, password,  telephone, taxOffice, taxNumber,  description, role)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )`,
-      [this.parent_id, this.imageurl, this.name, this.address, this.mail, this.password, this.telephone, this.taxOffice, this.taxNumber, this.description, this.role ],
+       [this.parent_id, this.imageurl, this.name, this.address, this.mail, this.password, this.telephone, this.taxOffice, this.taxNumber, this.description, this.role ],
       callback
     );
   }

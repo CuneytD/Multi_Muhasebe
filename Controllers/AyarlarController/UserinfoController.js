@@ -1,29 +1,30 @@
-
 const UserInfo = require('../../models/AyarlarModel/UserInfo');
-const db = require('../../data/database');
 const bcrypt = require('bcrypt');
-
-
+const sqlite3 = require('sqlite3').verbose();
 
 // Tablo Listele
+exports.ListCompany = (req, res) => {
+  if (!req.session.user) return res.redirect('/login');
 
-exports.ListCompany = (req,res) => {
-  UserInfo.getAll (db, (err, userA ) => {
-    if(err) return console.error('Kullanıcı Bulunamadı:' , err.message);
-    
-    res.render('userinfo', { userA, session: req.session });   
-    
+  const tenantDb = new sqlite3.Database(req.session.user.db_path);
+
+  UserInfo.getAll(tenantDb, (err, userA) => {
+    if (err) return console.error('Kullanıcı Bulunamadı:', err.message);
+    res.render('userinfo', { userA, session: req.session });
   });
 };
 
-//Güncelleme
-
+// Güncelleme
 exports.UpdateSuperUser = async (req, res) => {
+  if (!req.session.user) return res.redirect('/login');
+
   try {
+    const tenantDb = new sqlite3.Database(req.session.user.db_path);
+
     const { id } = req.params;
     const { name, address, mail, password, telephone, taxOffice, taxNumber, description } = req.body;
 
-    // Eğer yeni şifre girilmişse hashle
+    // Yeni şifre girilmişse hashle
     let hashedPassword;
     if (password && password.trim() !== "") {
       hashedPassword = await bcrypt.hash(password, 10);
@@ -48,17 +49,16 @@ exports.UpdateSuperUser = async (req, res) => {
       params = [imageurl, name, address, mail, telephone, taxOffice, taxNumber, description, id];
     }
 
-    db.run(query, params, function (err) {
+    tenantDb.run(query, params, function (err) {
       if (err) {
         console.error("User Güncelleme Hatası:", err.message);
         return res.status(500).send("Güncelleme yapılamadı");
       }
       res.redirect("/userinfo");
     });
+
   } catch (err) {
     console.error("Hashleme Hatası:", err.message);
     res.status(500).send("Şifre güncellenemedi");
   }
 };
-
- 
